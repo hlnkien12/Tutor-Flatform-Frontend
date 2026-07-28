@@ -26,7 +26,16 @@ export const useAuthStore = create<AuthState>()(
         try {
           const res = await authApi.login(payload)
           tokenStorage.set(res.accessToken, res.refreshToken)
-          set({ user: res.user, isAuthenticated: true, status: 'idle' })
+          
+          const user: AuthUser = {
+            id: res.user.id,
+            name: res.user.fullName,
+            email: res.user.email,
+            role: res.user.role,
+            avatarUrl: res.user.avatarUrl
+          }
+          
+          set({ user, isAuthenticated: true, status: 'idle' })
         } catch (e) {
           const message = e instanceof Error ? e.message : 'error'
           set({ status: 'error', error: message })
